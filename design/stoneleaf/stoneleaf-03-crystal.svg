@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <title>StoneLeaf · 晶叶</title>
+  <path fill="#08080c" fill-rule="evenodd" d="
+    M50 2C64 16 92 29 92 56V65Q92 70 88 73L54 96Q50 99 46 96L12 73Q8 70 8 65V56C8 29 36 16 50 2Z
+    M44 22Q21 40 20 55L44 71Z
+    M56 22V52L75.5 39Q70 32 56 22Z
+    M56 66V80L80 64Q81 55 79.5 50.333Z"/>
+</svg>

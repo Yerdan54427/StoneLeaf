@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+# Keep the licensed template assets local.
+/src/react-bits/
