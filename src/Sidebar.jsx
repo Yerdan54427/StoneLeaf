@@ -1,18 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  History,
-  Info,
-  MapPinned,
-  Moon,
-  PanelLeft,
-  Pin,
-  Search,
-  SlidersHorizontal,
-  SquarePen,
-  Sun,
-  X,
-} from 'lucide-react'
+import { PanelLeft, Pin, Search, SquarePen, X } from 'lucide-react'
 import './sidebar.css'
+
+const demoLimit = 20
+
+function Profile({ answerCount }) {
+  const picker = useRef(null)
+  const [photo, setPhoto] = useState('')
+  const remaining = Math.max(0, demoLimit - answerCount)
+  const quota = `演示额度剩余 ${remaining} / ${demoLimit} 次`
+
+  useEffect(() => () => {
+    if (photo) URL.revokeObjectURL(photo)
+  }, [photo])
+
+  return (
+    <div className="side-profile">
+      <input
+        hidden
+        ref={picker}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(event) => {
+          const file = event.target.files[0]
+          if (file) setPhoto(URL.createObjectURL(file))
+          event.target.value = ''
+        }}
+      />
+      <button
+        className="profile-avatar"
+        aria-label={`Yerdan，${quota}，更换头像`}
+        data-hint={`${quota} · 点击更换头像`}
+        onClick={() => picker.current.click()}
+      >
+        <svg className="quota-ring" viewBox="0 0 40 40" aria-hidden="true">
+          {Array.from({ length: demoLimit }, (_, i) => (
+            <path
+              key={i}
+              d="M 19 1.55 Q 20 1.5 21 1.55"
+              transform={`rotate(${(i + 0.5) * 360 / demoLimit} 20 20)`}
+              opacity={i < remaining ? 1 : 0.2}
+            />
+          ))}
+        </svg>
+        {photo ? <img src={photo} alt="" onError={() => setPhoto('')} /> : <span>Y</span>}
+      </button>
+      <div className="profile-details">
+        <strong>Yerdan</strong>
+        <span>{quota}</span>
+      </div>
+    </div>
+  )
+}
 
 function SideAction({ icon: Icon, label, active, onClick, className = '', ...props }) {
   return (
@@ -103,15 +142,14 @@ function RecentChats({ history, onSelect, onPin }) {
 
 export default function Sidebar({
   expanded,
-  active,
+  isNewChat,
   mobile,
   setExpanded,
-  onNavigate,
+  onNewChat,
   history,
+  answerCount,
   onSelect,
   onPin,
-  light,
-  onTheme,
 }) {
   const openButton = useRef(null)
   const closeButton = useRef(null)
@@ -167,7 +205,7 @@ export default function Sidebar({
             inert={!expanded}
             onClick={() => {
               if (drawer) setExpanded(false)
-              onNavigate('new')
+              onNewChat()
             }}
           >
             <img width="25" height="25" src="./mark.svg" alt="" />
@@ -189,28 +227,10 @@ export default function Sidebar({
           <SideAction
             label="新对话"
             icon={SquarePen}
-            active={active === 'new'}
-            onClick={() => choose(() => onNavigate('new'))}
-          />
-          <SideAction
-            label="路口概况"
-            icon={MapPinned}
-            onClick={() => choose(() => onNavigate('overview'))}
-          />
-          <SideAction
-            label="配时方案"
-            active={active === 'timing'}
-            icon={SlidersHorizontal}
-            onClick={() => choose(() => onNavigate('timing'))}
+            active={isNewChat}
+            onClick={() => choose(onNewChat)}
           />
           <div className="history-area">
-            <SideAction
-              label="历史对话"
-              icon={History}
-              className="history-open"
-              inert={expanded}
-              onClick={() => setExpanded(true)}
-            />
             <div className="history-window" inert={!expanded}>
               <RecentChats
                 history={history}
@@ -219,13 +239,7 @@ export default function Sidebar({
               />
             </div>
           </div>
-          <SideAction icon={Info} label="项目介绍" onClick={() => choose(() => onNavigate('about'))} />
-          <SideAction
-            icon={light ? Moon : Sun}
-            label="切换外观"
-            aria-pressed={light}
-            onClick={onTheme}
-          />
+          <Profile answerCount={answerCount} />
         </nav>
       </aside>
     </>

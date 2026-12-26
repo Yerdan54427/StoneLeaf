@@ -37,7 +37,6 @@
 .top button,
 .follow button,
 .tabs button,
-.preset-list button,
 .method,
 .tour button {
   gap: 7px;
@@ -107,21 +106,6 @@ button:disabled {
     transform: rotate(360deg);
   }
 }
-.preset-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 20px;
-}
-.preset-list button {
-  padding: 14px;
-  justify-content: space-between;
-  background: white;
-  border-radius: 14px;
-}
-.preset-list button:hover {
-  background: #e6e9fb;
-}
 dialog article {
   max-height: 84svh;
   overflow: auto;
@@ -140,9 +124,6 @@ dialog article {
   background:
     radial-gradient(ellipse at 16% 19%, #e2e5fc88, transparent 45%),
     linear-gradient(#fff 0%, #f1f3fd 90%);
-}
-.light .has-report {
-  background: white;
 }
 .has-report .top {
   height: 68px;

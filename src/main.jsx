@@ -9,7 +9,6 @@ import {
   LoaderCircle,
   ChevronDown,
   RotateCcw,
-  Lightbulb,
   Mic,
   Paperclip,
   X,
@@ -24,12 +23,6 @@ import './demo.css'
 
 const demoByGoal = new Map(Object.entries(data.cases).map(([id, item]) => [item.goal, id]))
 const demoPrompts = ['', ...demoByGoal.keys()]
-const prompts = [
-  '晚高峰行人等得太久了，先让人走，车也别堵太久。',
-  '北边来的车排得有点长，能先让它们走吗？',
-  '怎样让行人尽量一次过完马路？',
-  '哪个方向的车流量更大？',
-]
 const tour = [
   [
     'AI 自主配时下，大家要等多久？',
@@ -103,8 +96,7 @@ function App() {
   const [file, setFile] = useState('')
   const [expanded, setExpanded] = useState(false)
   const [mobile, setMobile] = useState(smallScreen.matches)
-  const nextId = useRef(0)
-  const [light, setLight] = useState(false)
+  const [answerCount, setAnswerCount] = useState(0)
   const [modal, setModal] = useState('')
   const [history, setHistory] = useState([])
   const [current, setCurrent] = useState(null)
@@ -184,18 +176,13 @@ function App() {
     if (i === tour.length - 1) setAuto(false)
     setCurrent({ id, active: id, result: data.cases[id], question, view, mode, serial: 'tour-' + i })
   }
-  function navigate(destination) {
+  function newChat() {
     if (busy) return
-    setStatus('')
-    if (destination === 'new') {
-      endTour()
-      setCurrent(null)
-      voice.current?.abort()
-      setFile('')
-      compose('')
-    } else if (destination === 'about') setModal('项目介绍')
-    else if (destination === 'overview') send('晚高峰哪个方向的来车最多？')
-    else if (destination === 'timing') setModal('配时方案')
+    endTour()
+    setCurrent(null)
+    voice.current?.abort()
+    setFile('')
+    compose('')
   }
   function openChat(turn) {
     if (busy) return
@@ -255,19 +242,21 @@ function App() {
         : wantsLive
           ? await run(choice.relative ? data.cases[id].goal : question)
           : data.cases[id]
-      const serial = nextId.current++
+      setAnswerCount((count) => count + 1)
       const turn = {
         id,
         active: id,
-        serial,
-        pinned: false,
+        serial: answerCount,
         question,
         result,
         view: choice.view,
         live: liveResult,
         previous: reuse ? current.previous : current?.result,
       }
-      setHistory((prev) => [turn, ...prev])
+      setHistory((prev) => {
+        const pinned = prev.find((item) => item.question === question)?.pinned ?? false
+        return [{ ...turn, pinned }, ...prev.filter((item) => item.question !== question)]
+      })
       setCurrent(turn)
       setText('')
       setFile('')
@@ -378,14 +367,6 @@ function App() {
           </button>
           <button
             type="button"
-            title="示例问题"
-            aria-label="示例问题"
-            onClick={() => setModal('试试这样问')}
-          >
-            <Lightbulb />
-          </button>
-          <button
-            type="button"
             className="mic"
             aria-label={listening ? '停止录音' : '语音输入'}
             aria-pressed={listening}
@@ -418,18 +399,17 @@ function App() {
   )
   const isTour = tourStep >= 0
   return (
-    <div className={light ? 'app light' : 'app'} data-expanded={expanded}>
+    <div className="app" data-expanded={expanded}>
       <Sidebar
         expanded={expanded}
         mobile={mobile}
         setExpanded={setExpanded}
-        onNavigate={navigate}
+        onNewChat={newChat}
         history={history}
-        active={current ? 'timing' : 'new'}
+        answerCount={answerCount}
+        isNewChat={!current}
         onSelect={openChat}
         onPin={togglePin}
-        light={light}
-        onTheme={() => setLight((value) => !value)}
       />
       <main inert={mobile && expanded} id="home">
         <section className={'hero' + (current ? ' has-report' : '')}>
@@ -549,31 +529,6 @@ function App() {
       </main>
       {modal && (
         <Dialog title={modal} close={() => setModal('')}>
-          {modal === '项目介绍' && (
-            <>
-              <p>
-                StoneLeaf 是交通工程导论课程项目。我们用公常路与光侨路交叉口的人车调查数据构建 SUMO
-                路口，让后训练的 Qwen2.5-14B 决定是否试算和如何调整放行时间。
-              </p>
-              <p>
-                默认模型使用两份 LoRA。Harness 负责可行动作、信号约束和 SUMO
-                试算。预测头仅用于离线研究。
-              </p>
-              <button className="choice" onClick={() => setModal('数据口径')}>
-                查看数据和对照口径
-                <ArrowRight />
-              </button>
-              <a
-                className="choice"
-                href="https://github.com/C6788/StoneLeaf/releases/tag/v0.2.0-sumo14b"
-                target="_blank"
-                rel="noreferrer"
-              >
-                演示、模型与训练材料
-                <ArrowRight />
-              </a>
-            </>
-          )}
           {modal === '数据口径' && (
             <>
               <p>
@@ -633,28 +588,6 @@ function App() {
               </p>
             </>
           )}
-          {modal === '配时方案' && (
-            <>
-              <p>
-                {live ? '选择一条指令提交试算。' : '选择一组已完成的仿真，或在输入框说出你的偏好。'}
-              </p>
-              <div className="preset-list">
-                {Object.entries(data.cases).map(([id, item]) => (
-                  <button key={id} title={item.goal} onClick={() => send(item.goal)}>
-                    {item.label}
-                    <ArrowRight size={15} />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {modal === '试试这样问' &&
-            prompts.map((q) => (
-              <button className="choice" key={q} onClick={() => compose(q)}>
-                {q}
-                <ArrowRight />
-              </button>
-            ))}
         </Dialog>
       )}
     </div>
