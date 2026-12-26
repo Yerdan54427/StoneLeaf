@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { gsap } from 'gsap'
 import {
@@ -15,10 +15,12 @@ import {
 } from 'lucide-react'
 import './style.css'
 import Sidebar from './Sidebar'
+import { captureSend, animateSend } from './sendMotion'
 
 import data from './data/classroom.json'
 import { cyclePrompt, interpret } from './intent'
 import Report from './Report'
+import DecisionReplay from './DecisionReplay'
 import './demo.css'
 
 const demoByGoal = new Map(Object.entries(data.cases).map(([id, item]) => [item.goal, id]))
@@ -100,6 +102,7 @@ function App() {
   const [modal, setModal] = useState('')
   const [history, setHistory] = useState([])
   const [current, setCurrent] = useState(null)
+  const [showDecision, setShowDecision] = useState(false)
   const [listening, setListening] = useState(false)
   const [status, setStatus] = useState('')
   const [liveReady, setLiveReady] = useState(false)
@@ -109,6 +112,7 @@ function App() {
   const [auto, setAuto] = useState(false)
   const jobLock = useRef(false)
   const results = useRef(null)
+  const pendingSend = useRef(null)
   const input = useRef(null),
     upload = useRef(null),
     voice = useRef(null)
@@ -151,9 +155,13 @@ function App() {
       input.current.setSelectionRange(value.length, value.length)
     })
   }
-  useEffect(() => {
-    if (current) results.current?.scrollTo(0, 0)
-  }, [current])
+  useLayoutEffect(() => {
+    const origin = pendingSend.current
+    pendingSend.current = null
+    if (!current) return
+    results.current.scrollTo(0, 0)
+    if (origin) return animateSend(origin, results.current, input.current)
+  }, [current, showDecision])
   useEffect(() => {
     if (tourStep < 0 || tourStep === tour.length - 1 || !auto) return
     const timer = setTimeout(() => {
@@ -167,6 +175,7 @@ function App() {
     setAuto(false)
   }
   function stepTo(i) {
+    setShowDecision(false)
     const [question, view, mode] = tour[i]
     const id = ['balanced', 'people', 'people', 'north', 'balanced'][i]
     setModal('')
@@ -179,6 +188,7 @@ function App() {
   function newChat() {
     if (busy) return
     endTour()
+    setShowDecision(false)
     setCurrent(null)
     voice.current?.abort()
     setFile('')
@@ -187,6 +197,7 @@ function App() {
   function openChat(turn) {
     if (busy) return
     endTour()
+    setShowDecision(false)
     setStatus('')
     setText('')
     setFile('')
@@ -257,6 +268,8 @@ function App() {
         const pinned = prev.find((item) => item.question === question)?.pinned ?? false
         return [{ ...turn, pinned }, ...prev.filter((item) => item.question !== question)]
       })
+      pendingSend.current = captureSend(input.current, !current)
+      setShowDecision(!liveResult && !choice.reuse && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       setCurrent(turn)
       setText('')
       setFile('')
@@ -445,27 +458,37 @@ function App() {
               </div>
             )}
           </header>
-          {!current ? (
-            <div className="stage">
-              <h1>
-                <span className="line">更智能的信号配时</span>
-                <span className="line">
-                  从一次<em>对话</em>开始
-                </span>
-              </h1>
-              {composer}
-            </div>
-          ) : (
+          <div className="stage" inert={!!current}>
+            <h1>
+              <span className="line">更智能的信号配时</span>
+              <span className="line">
+                从一次<em>对话</em>开始
+              </span>
+            </h1>
+            {!current && composer}
+          </div>
+          {current && (
             <>
               <div className="scroll-body" ref={results}>
                 <div className="report-wrap">
-                  <Report
-                    key={current.serial}
-                    turn={current}
-                    data={data}
-                    onAsk={send}
-                    onInfo={() => setModal('数据口径')}
-                  />
+                  {showDecision ? (
+                    <DecisionReplay
+                      key={current.serial}
+                      turn={current}
+                      data={data}
+                      suspended={!!modal || (mobile && expanded)}
+                      onFinish={() => setShowDecision(false)}
+                    />
+                  ) : (
+                    <Report
+                      key={current.serial}
+                      turn={current}
+                      data={data}
+                      onAsk={send}
+                      onInfo={() => setModal('数据口径')}
+                      onReplay={!current.live && !isTour ? () => setShowDecision(true) : null}
+                    />
+                  )}
                 </div>
               </div>
               {isTour ? (

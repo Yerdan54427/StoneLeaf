@@ -104,3 +104,9 @@ export function change(n, unit = ' 秒') {
 export function tone(n) {
   return Math.abs(n) < 0.005 ? '' : n < 0 ? 'good' : 'cost'
 }
+
+export function initialComparison({ mode, id, previous, result }, data) {
+  if (mode) return mode
+  if (id === 'balanced') return 'original'
+  return previous && previous !== result && previous !== data.cases.balanced ? 'last' : 'balanced'
+}

@@ -4,10 +4,10 @@ import { names } from './intent'
 
 const signalColor = { G: '#52ecc1', g: '#52ecc1', y: '#ffce72', r: '#ff887d' }
 const signalName = { G: '绿灯', g: '绿灯', y: '黄灯', r: '全红' }
-const signalPositions = { E: [21, 11], W: [-18, -8], S: [8, -21], N: [-6.5, 27] }
+export const signalPositions = { E: [21, 11], W: [-18, -8], S: [8, -21], N: [-6.5, 27] }
 const sides = { E: [0, 17], W: [0, 15], N: [11, 0], S: [13, 0] }
 
-function road(ctx, paths) {
+export function road(ctx, paths) {
   ctx.fillStyle = '#19233d'
   ctx.fillRect(-200, -130, 400, 260)
   ctx.fillStyle = '#263451'
@@ -48,13 +48,13 @@ function road(ctx, paths) {
   ctx.setLineDash([])
 }
 
-function positions(dots) {
+export function positions(dots) {
   const map = new Map()
   for (let i = 0; i < dots.length; i += 5) map.set(dots[i], dots.slice(i + 1, i + 5))
   return map
 }
 
-function paint(ctx, frames, cursor, background, scale) {
+export function paint(ctx, frames, cursor, background, scale) {
   ctx.resetTransform()
   ctx.drawImage(background, 0, 0)
   ctx.translate(ctx.canvas.width / 2, ctx.canvas.height / 2)

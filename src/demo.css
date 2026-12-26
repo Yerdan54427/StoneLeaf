@@ -111,7 +111,9 @@ dialog article {
   overflow: auto;
 }
 .has-report {
-  background: #f6f7fe;
+  background:
+    radial-gradient(ellipse at 16% 19%, #e2e5fc88, transparent 45%),
+    linear-gradient(#fff 0%, #f1f3fd 90%);
   display: flex;
   flex-direction: column;
   --w: 1120px;
@@ -121,9 +123,14 @@ dialog article {
   --border: #e3e6f2;
 }
 .has-report::before {
-  background:
-    radial-gradient(ellipse at 16% 19%, #e2e5fc88, transparent 45%),
-    linear-gradient(#fff 0%, #f1f3fd 90%);
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+.has-report .stage {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 140ms ease-out, transform 160ms ease-out, visibility 0s 160ms;
 }
 .has-report .top {
   height: 68px;
@@ -146,8 +153,10 @@ dialog article {
 }
 .report {
   padding: 20px 0 14px;
-  animation: open-report 0.35s ease both;
   font-variant-numeric: tabular-nums;
+}
+.report:not([data-sent]) {
+  animation: open-report 0.35s ease both;
 }
 @keyframes open-report {
   from {
@@ -159,6 +168,7 @@ dialog article {
   justify-content: flex-end;
 }
 .query span {
+  z-index: 1;
   display: inline-block;
   max-width: 88%;
   font-size: 15px;

@@ -64,6 +64,28 @@ def plan(logs):
     return [[r["meta"]["t"], r["meta"]["arm"], r["move"], r["stamp"]] for r in logs]
 
 
+def replay_decision(reference, logs, focus):
+    """Pair two motor decisions made from identical observations and SUMO probes."""
+    index = next(i for i, r in enumerate(logs) if r["meta"]["t"] == focus and r["interface"] == "motor")
+    old, record = reference[index], logs[index]
+    if any(old[k] != record[k] for k in ("meta", "stamp", "obs", "ref", "reports")):
+        raise ValueError("Cannot compare decisions from different states or probes")
+    q, ref = record["meta"], record["ref"]
+    moves = dict(zip("HABCDEF", (0, -2, -3, -5, 2, 3, 5)))
+    before, after = (r["choices"][-1]["probs"] for r in (old, record))
+    if before.keys() != after.keys() or any(moves[max(probs, key=probs.get)] != r["move"]
+                                            for r, probs in ((old, before), (record, after))):
+        raise ValueError("Unexpected legal actions or selected move")
+    options = []
+    for token, probability in after.items():
+        delta = moves[token]
+        probe = record["reports"][str(delta)] if delta else ref
+        options.append(dict(delta=delta, walk=probe["P"] - ref["P"], car=probe["V"] - ref["V"],
+                            base=before[token], probability=probability))
+    return dict(t=focus, arm=q["arm"], other=q["pay_arm"], green=q["green"], nextGreen=q["pay_green"],
+                horizon=q["end"] - focus, probes=record["probes"], options=options)
+
+
 def difference(reference, logs):
     for old, record in zip(reference, logs):
         q = record["meta"]
@@ -164,17 +186,21 @@ def export(folder, exe):
         raise ValueError("Use SUMO 1.29.0")
     default = folder / "balanced"
     meta = read(default / "complete.json")
-    base = {"route": meta["routes_sha"], "plan": plan(records(default)),
+    reference = records(default)
+    base = {"route": meta["routes_sha"], "plan": plan(reference),
             "weights": read(folder / "instructions.json")["weights"]}
     original = totals(folder / "original", base["route"])
     result = dict(vehicles=meta["vehicles"], people=meta["people"], legs=meta["main_legs"],
                   original=original, paths=geometry(ET.parse(default / "playback/b.net.xml").getroot()), cases={})
+    decisions = {}
     for k in LABELS:
         item = scenario(folder / k, k, base, exe)
+        decisions[k] = replay_decision(reference, records(folder / k), item["clip"]["start"] + 5)
         result["cases"][k] = item
         print(k, item["car"], item["walk"], item["calls"], flush=True)
     DATA.mkdir(exist_ok=True)
     write(DATA / "classroom.json", result)
+    write(DATA / "decisions.json", decisions)
     write(ROOT / "tools" / "reference.json", base)
 
 

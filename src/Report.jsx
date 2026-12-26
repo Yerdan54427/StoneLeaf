@@ -7,9 +7,10 @@ import {
   Footprints,
   CarFront,
   Timer,
+  Play,
 } from 'lucide-react'
 import Scene from './Scene'
-import { names, scope, fmt, tone, change } from './intent'
+import { names, scope, fmt, tone, change, initialComparison } from './intent'
 
 function Metrics({ result, baseline }) {
   return (
@@ -191,17 +192,10 @@ function describe(result, baseline, id, tab) {
   )
 }
 
-export default function Report({ turn, data, onAsk, onInfo }) {
+export default function Report({ turn, data, onAsk, onInfo, onReplay }) {
   const { result, previous, id, active, live, question } = turn
   const [tab, setTab] = useState(turn.view || (scope[id] ? 'arms' : 'summary'))
-  const [mode, setMode] = useState(
-    turn.mode ||
-      (id === 'balanced'
-        ? 'original'
-        : previous && previous !== result && previous !== data.cases.balanced
-          ? 'last'
-          : 'balanced'),
-  )
+  const [mode, setMode] = useState(initialComparison(turn, data))
   const comparisons = { original: '路口原始配时', balanced: data.cases.balanced.label }
   if (previous && previous !== data.cases.balanced && previous !== result) comparisons.last = '上一轮'
   const baseline = { original: data.original, balanced: data.cases.balanced, last: previous }[mode]
@@ -217,7 +211,13 @@ export default function Report({ turn, data, onAsk, onInfo }) {
       <div className="answer-title">
         <div>
           <h2>{result.label}</h2>
-          <span className="mode-pill">{live ? '14B 新试算' : '14B 仿真回放'}</span>
+          {onReplay ? (
+            <button className="mode-pill" onClick={onReplay} title="重播决策过程">
+              <Play size={12} fill="currentColor" /> 14B 仿真回放
+            </button>
+          ) : (
+            <span className="mode-pill">{live ? '14B 新试算' : '14B 仿真回放'}</span>
+          )}
         </div>
         <button className="method" onClick={onInfo}>
           <CircleHelp size={15} />
