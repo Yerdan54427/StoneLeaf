@@ -80,8 +80,7 @@ a {
   );
   transition: opacity 0.65s;
 }
-.stage,
-.intro {
+.stage {
   width: min(832px, calc(100% - var(--rail) - 2 * var(--page-gutter)));
   position: absolute;
   inset-inline: var(--rail) 0;
@@ -89,8 +88,6 @@ a {
     left var(--slide),
     width var(--slide);
   margin-inline: auto;
-}
-.stage {
   top: clamp(134px, calc(50% - 156px), calc(100% - 568px));
 }
 h1 {
@@ -205,14 +202,6 @@ textarea::placeholder {
   height: 16px;
   stroke-width: 1.65;
 }
-.tools .shortcut {
-  color: #3f4252;
-  font-weight: 500;
-  padding: 0 19px;
-}
-.tools .shortcut svg {
-  stroke-width: 1.9;
-}
 .tools .mic {
   margin-left: auto;
 }
@@ -252,19 +241,10 @@ textarea::placeholder {
   line-height: 20px;
   text-shadow: 0 1px 6px #18204b80;
 }
-.intro {
-  bottom: clamp(50px, 11.6svh, 100px);
-  color: #ffffffe6;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.intro b {
-  font-weight: 500;
-}
 .light .hero:before {
   opacity: 0.07;
 }
-.light :is(.notice, .intro) {
+.light .notice {
   color: #323657;
   text-shadow: none;
 }
@@ -353,14 +333,8 @@ dialog small {
   :root {
     --page-gutter: 20px;
   }
-  .intro {
-    bottom: 74px;
-  }
 }
 @media (max-height: 800px) {
-  .intro {
-    bottom: 56px;
-  }
   .stage {
     top: clamp(122px, calc(100svh - 510px), calc(50svh - 145px));
   }
@@ -398,30 +372,14 @@ dialog small {
     height: 43px;
     min-width: 43px;
   }
-  .tools .shortcut {
-    font-size: 12px;
-    padding: 0 9px;
-  }
-  .tools .shortcut svg {
-    display: none;
-  }
   .notice {
     margin-top: 17px;
     font-size: 12px;
-  }
-  .intro {
-    font-size: 12px;
-    bottom: 68px;
   }
 }
 @media (max-height: 740px) and (min-width: 961px) {
   .stage {
     top: clamp(120px, calc(100svh - 532px), 210px);
-  }
-}
-@media (max-width: 374px) {
-  .tools .shortcut {
-    display: none;
   }
 }
 @media (max-height: 640px) {
@@ -437,9 +395,6 @@ dialog small {
   .notice {
     margin-top: 8px;
   }
-  .intro {
-    bottom: 4svh;
-  }
 }
 @media (max-height: 479px) {
   .stage {
@@ -454,10 +409,6 @@ dialog small {
   }
   textarea {
     height: 56px;
-  }
-  .intro {
-    font-size: 12px;
-    bottom: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

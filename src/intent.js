@@ -7,6 +7,14 @@ const people =
 const stronger = { people: 'island', cars: 'traffic' }
 const weaker = { island: 'people', traffic: 'cars', people: 'balanced', cars: 'balanced' }
 
+// The empty slot shows the textarea's placeholder. Leave custom drafts alone.
+export function cyclePrompt(goals, value, key) {
+  const index = goals.indexOf(value)
+  if (index < 0 || (key !== 'ArrowDown' && key !== 'ArrowUp')) return undefined
+  const step = key === 'ArrowDown' ? 1 : -1
+  return goals[(index + step + goals.length) % goals.length]
+}
+
 export function interpret(raw, previous) {
   const s = raw.normalize('NFKC').replace(/[\s，。,.、！!？?]/g, '')
   if (!s) return { error: '请先输入你的路口问题。' }
@@ -57,7 +65,7 @@ export function interpret(raw, previous) {
       s,
     )
   )
-    return { error: '请直接说希望优先照顾谁，或输入“恢复默认”。' }
+    return { error: '请直接说希望优先照顾谁，或输入“恢复 AI 自主配时”。' }
   if (/安全岛|二次|两次|等一次灯|一次过|一次走完|中间等|过完马路|一口气过|一趟过/.test(s))
     return { key: 'island' }
   const d = [...'东西南北'].filter((c) => s.includes(c)).join('')

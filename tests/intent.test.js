@@ -1,10 +1,24 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { interpret, scope } from '../src/intent.js'
+import { cyclePrompt, interpret, scope } from '../src/intent.js'
 
 const scene = JSON.parse(readFileSync(new URL('../src/data/classroom.json', import.meta.url)))
 const { balanced, people, north, south } = scene.cases
+
+test('both arrows cycle through the empty input and all 11 demo prompts', () => {
+  const goals = ['', ...Object.values(scene.cases).map((item) => item.goal)]
+  assert.equal(new Set(goals).size, 12)
+  assert.equal(cyclePrompt(goals, '', 'ArrowDown'), balanced.goal)
+  assert.equal(cyclePrompt(goals, '', 'ArrowUp'), scene.cases.ns.goal)
+  for (let i = 0; i < goals.length; i++) {
+    const next = goals[(i + 1) % goals.length]
+    assert.equal(cyclePrompt(goals, goals[i], 'ArrowDown'), next)
+    assert.equal(cyclePrompt(goals, next, 'ArrowUp'), goals[i])
+  }
+  assert.equal(cyclePrompt(goals, '自定义问题', 'ArrowDown'), undefined)
+  assert.equal(cyclePrompt(goals, people.goal, 'ArrowLeft'), undefined)
+})
 
 test('all 11 original instructions map to their own verified simulation', () => {
   assert.equal(Object.keys(scene.cases).length, 11)
@@ -29,6 +43,7 @@ test('follow-ups retain the current result, including an unseen live result', ()
   })
   assert.equal(interpret('车辆会受影响吗？', 'people').reuse, true)
   assert.equal(interpret('恢复默认配时', 'north').key, 'balanced')
+  assert.equal(interpret('恢复 AI 自主配时', 'north').key, 'balanced')
 })
 
 test('the first decision transfers two seconds and the observed clips switch accordingly', () => {
