@@ -81,7 +81,7 @@ function RecentChats({ history, onSelect, onPin }) {
       <div className="chat-list">
         {!matches.length && <p>{query.trim() ? '没有找到相关对话' : '本次访问还没有对话'}</p>}
         {matches.map((turn) => (
-          <div className="chat-item" key={turn.id}>
+          <div className="chat-item" key={turn.serial}>
             <button className="chat-title" title={turn.question} onClick={() => onSelect(turn)}>
               {turn.question}
             </button>
@@ -90,7 +90,7 @@ function RecentChats({ history, onSelect, onPin }) {
               aria-pressed={turn.pinned}
               aria-label={(turn.pinned ? '取消固定' : '固定') + '对话 ' + turn.question}
               title={turn.pinned ? '取消固定' : '固定对话'}
-              onClick={() => onPin(turn.id)}
+              onClick={() => onPin(turn.serial)}
             >
               <Pin />
             </button>
@@ -103,6 +103,7 @@ function RecentChats({ history, onSelect, onPin }) {
 
 export default function Sidebar({
   expanded,
+  active,
   mobile,
   setExpanded,
   onNavigate,
@@ -166,9 +167,10 @@ export default function Sidebar({
             inert={!expanded}
             onClick={() => {
               if (drawer) setExpanded(false)
+              onNavigate('new')
             }}
           >
-            <img width="25" height="25" src="/mark.svg?v=stone-1" alt="" />
+            <img width="25" height="25" src="./mark.svg" alt="" />
             <span className="brand-name">StoneLeaf</span>
           </a>
           <button
@@ -187,7 +189,7 @@ export default function Sidebar({
           <SideAction
             label="新对话"
             icon={SquarePen}
-            active
+            active={active === 'new'}
             onClick={() => choose(() => onNavigate('new'))}
           />
           <SideAction
@@ -197,6 +199,7 @@ export default function Sidebar({
           />
           <SideAction
             label="配时方案"
+            active={active === 'timing'}
             icon={SlidersHorizontal}
             onClick={() => choose(() => onNavigate('timing'))}
           />
