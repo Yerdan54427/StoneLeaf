@@ -7,7 +7,7 @@
 | 文件 | 用途 |
 | --- | --- |
 | [StoneLeaf-classroom.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/StoneLeaf-classroom.zip) | 单页、60 秒演示、讲解步骤、11 组对照 CSV、网页服务和课堂回放配置 |
-| [course-evidence.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/course-evidence.zip) | 调查原配时和 11 组课堂控制结果，含逐车、逐步行段、模型指令、路网与路径 |
+| [course-evidence.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/course-evidence.zip) | 路口原始配时和 11 组课堂控制结果，含逐车、逐步行段、模型指令、路网与路径 |
 | [live-example.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/live-example.zip) | 从网页提交一条新指令后的原始输出，含 147 条模型指令与实际配时 |
 | [signal14-runtime.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/signal14-runtime.zip) | 三日需求、SUMO Harness、自然语言入口与网页使用的两份 LoRA |
 | [training-and-evaluation.zip](https://github.com/C6788/StoneLeaf/releases/download/v0.2.0-sumo14b/training-and-evaluation.zip) | 主实验归档，约 1.23 GB，含 11 份阶段权重、训练与验证记录、试算场景、控制代码和逐场结果 |
@@ -42,15 +42,15 @@
 
 | 三日共 18 场，按车辆或步行段汇总 | 车均等待 | 主横道段均等待 | 碰撞告警 | 行人卡滞 |
 | --- | ---: | ---: | ---: | ---: |
-| 调查原配时 | 26.408 秒 | 46.896 秒 | 2 | 3 |
+| 路口原始配时 | 26.408 秒 | 46.896 秒 | 2 | 3 |
 | 规则控制 | 25.415 秒 | 41.203 秒 | 2 | 0 |
-| 默认 14B | 25.425 秒 | 41.281 秒 | 3 | 0 |
+| AI 自主配时 | 25.425 秒 | 41.281 秒 | 3 | 0 |
 
-同批 56,453 辆车、3,360 个主横道步行段，与调查原配时相比，两项均值分别下降 3.72% 和 11.97%。18 场均有两项改善。对照规则控制，仅 2 场两项都改善。模型仍有碰撞告警，当前用途限于课堂仿真。结果文件为 `runs3/summary/final_days_result.json`。
+同批 56,453 辆车、3,360 个主横道步行段，与路口原始配时相比，两项均值分别下降 3.72% 和 11.97%。18 场均有两项改善。对照规则控制，仅 2 场两项都改善。模型仍有碰撞告警，当前用途限于课堂仿真。结果文件为 `runs3/summary/final_days_result.json`。
 
 车辆专用补训在另一批 18 场中把车均等待从 25.428 秒降至 25.396 秒，把主横道段均等待从 40.763 秒降至 40.701 秒。与原模型相比只有 2 场两项同时下降。去掉含异常场景的一组种子会反转行人指标，因此仍用双适配器版本。详见 `runs3/summary/turn_eval.json`。
 
-网页展示同一周三场景下的偏好变化。它与三日汇总采用不同分母。在线验证输入为“放学时过街学生比较多，请尽量让他们少等一轮，也给车流留足时间。”模型运行了 75 个决策点，42 次选择参考了用户偏好。主横道段均等待 43.862 秒，车辆平均等待 26.337 秒。相比同一场默认配时，行人每段少等 2.08 秒，车辆平均多等 0.17 秒。
+网页展示同一周三场景下的偏好变化。它与三日汇总采用不同分母。在线验证输入为“放学时过街学生比较多，请尽量让他们少等一轮，也给车流留足时间。”模型运行了 75 个决策点，42 次选择参考了用户偏好。主横道段均等待 43.862 秒，车辆平均等待 26.337 秒。与同一场的 AI 自主配时相比，行人每段少等 2.08 秒，车辆平均多等 0.17 秒。
 
 ## 服务接口
 

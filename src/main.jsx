@@ -9,21 +9,21 @@ import {
   LoaderCircle,
   ChevronDown,
   RotateCcw,
-  ChartNoAxesCombined,
   Lightbulb,
   Mic,
   Paperclip,
-  SlidersHorizontal,
   X,
 } from 'lucide-react'
 import './style.css'
 import Sidebar from './Sidebar'
 
 import data from './data/classroom.json'
-import { interpret } from './intent'
+import { cyclePrompt, interpret } from './intent'
 import Report from './Report'
 import './demo.css'
 
+const demoByGoal = new Map(Object.entries(data.cases).map(([id, item]) => [item.goal, id]))
+const demoPrompts = ['', ...demoByGoal.keys()]
 const prompts = [
   '晚高峰行人等得太久了，先让人走，车也别堵太久。',
   '北边来的车排得有点长，能先让它们走吗？',
@@ -32,11 +32,11 @@ const prompts = [
 ]
 const tour = [
   [
-    '默认配时下，大家要等多久？',
+    'AI 自主配时下，大家要等多久？',
     'summary',
     'original',
-    '先看自主配时',
-    '同样的 2,184 辆车、359 名行人，与调查原配时做对照。',
+    '先看 AI 自主配时',
+    '同样的 2,184 辆车、359 名行人，与路口原始配时做对照。',
   ],
   [
     '行人优先一点，车也别等太久。',
@@ -57,13 +57,13 @@ const tour = [
     'arms',
     'balanced',
     '换一个方向',
-    '北进口车均等待比默认少 0.34 秒，其他进口的变化也能同时看到。',
+    '北进口车均等待比 AI 自主配时少 0.34 秒，其他进口的变化也能同时看到。',
   ],
   [
-    '恢复默认配时',
+    '恢复 AI 自主配时',
     'summary',
     'original',
-    '回到默认方案',
+    '回到 AI 自主配时',
     '所有样本均来自 SUMO 仿真。你可以退出演示，输入自己的问题。',
   ],
 ]
@@ -131,10 +131,9 @@ function App() {
     }
     const context = gsap.matchMedia()
     context.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.composer, .intro', {
+      gsap.from('.composer', {
         y: 18,
         opacity: 0,
-        stagger: 0.085,
         duration: 0.72,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
@@ -233,7 +232,8 @@ function App() {
   async function send(value = text) {
     if (jobLock.current) return
     const question = value.trim()
-    const choice = interpret(question, current?.active)
+    const demo = !live && demoByGoal.get(question)
+    const choice = demo ? { key: demo } : interpret(question, current?.active)
     const wantsLive = live && !isTour && !choice.reuse && choice.key !== 'balanced' && !choice.blocked
     setModal('')
     if (!question || (choice.error && !wantsLive)) {
@@ -320,6 +320,7 @@ function App() {
         }}
       >
         <textarea
+          autoFocus={!current && matchMedia('(pointer: fine)').matches}
           maxLength={128}
           disabled={busy}
           aria-label="路口问题"
@@ -331,9 +332,18 @@ function App() {
             setStatus('')
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+            if (e.nativeEvent.isComposing || e.keyCode === 229 || e.shiftKey) return
+            if (e.key === 'Enter') {
               e.preventDefault()
               send()
+              return
+            }
+            if (live || e.altKey || e.ctrlKey || e.metaKey) return
+            const next = cyclePrompt(demoPrompts, text, e.key)
+            if (next !== undefined) {
+              e.preventDefault()
+              setText(next)
+              setStatus('')
             }
           }}
           placeholder={current ? '继续追问，或换一个配时目标…' : '说说你想解决的路口问题…'}
@@ -373,14 +383,6 @@ function App() {
             onClick={() => setModal('试试这样问')}
           >
             <Lightbulb />
-          </button>
-          <button type="button" className="shortcut" onClick={() => send(prompts[3])}>
-            <ChartNoAxesCombined />
-            分析流量
-          </button>
-          <button type="button" className="shortcut" onClick={() => setModal('配时方案')}>
-            <SlidersHorizontal />
-            优化配时
           </button>
           <button
             type="button"
@@ -432,68 +434,47 @@ function App() {
       <main inert={mobile && expanded} id="home">
         <section className={'hero' + (current ? ' has-report' : '')}>
           <header className="top">
-            <button className="site" onClick={() => setModal('数据口径')}>
-              <MapPin size={17} />
-              <b>公常路 × 光侨路</b>
-              <span>周三晚高峰</span>
-            </button>
-            <div className="top-tools">
-              <button className="switch" disabled={busy || isTour} onClick={() => setModal('运行模式')}>
-                <i className={!isTour && live ? 'online' : ''} />
-                {live && !isTour ? '14B 在线试算' : '14B 仿真回放'}
-                <ChevronDown size={14} />
+            {current && (
+              <button className="site" onClick={() => setModal('数据口径')}>
+                <MapPin size={17} />
+                <b>公常路 × 光侨路</b>
+                <span>周三晚高峰</span>
               </button>
-              <button
-                className="tour-start"
-                disabled={busy}
-                onClick={() => {
-                  if (isTour) endTour()
-                  else {
-                    stepTo(0)
-                    setAuto(true)
-                  }
-                }}
-              >
-                {isTour ? <X size={15} /> : <Play size={13} fill="currentColor" />}
-                {isTour ? '退出演示' : '开始演示'}
-              </button>
-            </div>
+            )}
+            {liveReady && (
+              <div className="top-tools">
+                <button className="switch" disabled={busy || isTour} onClick={() => setModal('运行模式')}>
+                  <i className={!isTour && live ? 'online' : ''} />
+                  {live && !isTour ? '14B 在线试算' : '14B 仿真回放'}
+                  <ChevronDown size={14} />
+                </button>
+                <button
+                  className="tour-start"
+                  disabled={busy}
+                  onClick={() => {
+                    if (isTour) endTour()
+                    else {
+                      stepTo(0)
+                      setAuto(true)
+                    }
+                  }}
+                >
+                  {isTour ? <X size={15} /> : <Play size={13} fill="currentColor" />}
+                  {isTour ? '退出演示' : '开始演示'}
+                </button>
+              </div>
+            )}
           </header>
           {!current ? (
-            <>
-              <div className="stage">
-                <h1>
-                  <span className="line">更智能的信号配时</span>
-                  <span className="line">
-                    从一次<em>对话</em>开始
-                  </span>
-                </h1>
-                {composer}
-                {!busy && !status && !listening && (
-                  <div className="quickstart">
-                    <button onClick={() => send(prompts[0])}>
-                      先让行人过街
-                      <ArrowRight size={15} />
-                    </button>
-                    <button onClick={() => send(prompts[1])}>
-                      疏通北侧来车
-                      <ArrowRight size={15} />
-                    </button>
-                    <button onClick={() => send('看看默认配时')}>
-                      查看默认配时
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                )}
-              </div>
-              <p className="intro">
-                <b>StoneLeaf　路口信号配时助手</b>
-                <br />
-                {live
-                  ? '你的配时目标将提交给 14B，在 SUMO 中重新试算。'
-                  : '11 组 14B 配时回放 · 同一批人车，比较不同选择。'}
-              </p>
-            </>
+            <div className="stage">
+              <h1>
+                <span className="line">更智能的信号配时</span>
+                <span className="line">
+                  从一次<em>对话</em>开始
+                </span>
+              </h1>
+              {composer}
+            </div>
           ) : (
             <>
               <div className="scroll-body" ref={results}>
@@ -604,11 +585,11 @@ function App() {
                 个步行段统计，包含岛上停等。车辆按全部车辆统计，方向表示从哪一侧进入。画面取自实际仿真轨迹，图标大小便于辨认。
               </p>
               <p>
-                “调查原配时”沿用调查时序。“14B
-                默认”由模型自主控制。偏好组与默认组对比，指标按未取整的全程数据相减。优先请求可能增加等待。
+                “路口原始配时”沿用实地调查时的信号时序。“AI 自主配时”由模型在没有额外偏好时自主决策。
+                等待时间的变化以所选对照方案为准，使用未取整的全程数据计算。优先请求可能增加等待。
               </p>
               <small>
-                三日另做 18 场测试。与调查原配时相比，车均等待下降 3.72%，主横道段均等待下降
+                三日另做 18 场测试。与路口原始配时相比，车均等待下降 3.72%，主横道段均等待下降
                 11.97%。相对规则控制仅 2 场两项都改善，模型组有 3 次碰撞告警。
               </small>
             </>
@@ -647,7 +628,7 @@ function App() {
               )}
               <p>
                 {liveReady
-                  ? '新的配时目标会提交给本机连接的 GPU 服务。查看数据、恢复默认和引导演示直接读取已有结果。'
+                  ? '新的配时目标会提交给本机连接的 GPU 服务。查看数据、恢复 AI 自主配时和引导演示直接读取已有结果。'
                   : '要重新计算自定义目标，请在 GPU 服务器使用随包的 serve.py 启动，并通过本地端口打开网页。'}
               </p>
             </>

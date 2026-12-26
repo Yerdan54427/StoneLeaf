@@ -90,7 +90,7 @@ function Decision({ result }) {
   if (!f)
     return (
       <div className="decision">
-        <h3>{result.affected ? '与默认配时一致' : '14B 默认放行方案'}</h3>
+        <h3>{result.affected ? '与 AI 自主配时一致' : 'AI 自主配时'}</h3>
         <p>
           本场有 {result.decisions} 个决策点。模型调整了 {result.motor} 次车辆配时，增加了{' '}
           {result.walks} 次行人放行。本段展示第 381 秒附近的路口。
@@ -100,7 +100,7 @@ function Decision({ result }) {
   return (
     <div className="decision">
       <h3>
-        首次改灯 <span>第 {f.t} 秒 · 相对默认方案</span>
+        首次改灯 <span>第 {f.t} 秒 · 相对 AI 自主配时</span>
       </h3>
       {f.other ? (
         <>
@@ -202,7 +202,7 @@ export default function Report({ turn, data, onAsk, onInfo }) {
           ? 'last'
           : 'balanced'),
   )
-  const comparisons = { original: '调查原配时', balanced: '14B 默认' }
+  const comparisons = { original: '路口原始配时', balanced: data.cases.balanced.label }
   if (previous && previous !== data.cases.balanced && previous !== result) comparisons.last = '上一轮'
   const baseline = { original: data.original, balanced: data.cases.balanced, last: previous }[mode]
   const next =
@@ -286,7 +286,7 @@ export default function Report({ turn, data, onAsk, onInfo }) {
             <ArrowUpRight size={14} />
           </button>
         ))}
-        {id !== 'balanced' && <button onClick={() => onAsk('恢复默认')}>恢复默认</button>}
+        {id !== 'balanced' && <button onClick={() => onAsk(data.cases.balanced.goal)}>{data.cases.balanced.goal}</button>}
       </div>
     </section>
   )

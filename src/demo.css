@@ -1,7 +1,6 @@
 .top,
 .top-tools,
 .site,
-.quickstart,
 .answer-title,
 .answer-title > div,
 .view-line,
@@ -62,6 +61,7 @@
   font-size: 13px;
 }
 .top-tools {
+  margin-left: auto;
   gap: 13px;
 }
 .top .switch {
@@ -88,35 +88,6 @@
 }
 .tour-start:hover {
   background: var(--accent);
-}
-.quickstart {
-  margin-top: 20px;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.quickstart button {
-  border-radius: 24px;
-  border: 1px solid #ffffff65;
-  gap: 10px;
-  padding: 9px 16px;
-  background: #fff2;
-  font-size: 14px;
-  color: #fff;
-  box-shadow: 0 3px 16px #18204b09;
-}
-.quickstart button:hover {
-  background: #ffffff40;
-}
-.light .quickstart button {
-  color: #3a4167;
-  background: #f3f4fc;
-  border-color: #dfe0ec;
-}
-.light .quickstart button:hover {
-  background: #e3e6fa;
-}
-.intro b {
-  font-weight: 600;
 }
 button:disabled {
   cursor: default;
@@ -679,10 +650,6 @@ dialog article {
   height: 39px;
   min-width: 39px;
 }
-.dock .tools .shortcut {
-  background: #f2f3fa;
-  padding: 0 15px;
-}
 .dock .composer:has(.file) textarea {
   height: 39px;
   margin-bottom: 28px;
@@ -757,9 +724,6 @@ dialog article {
 @media (min-width: 961px) and (max-height: 810px) {
   .stage {
     top: clamp(90px, calc(100svh - 584px), 190px);
-  }
-  .hero:not(.has-report) .intro {
-    bottom: 26px;
   }
   .has-report .top {
     height: 54px;
@@ -845,9 +809,6 @@ dialog article {
   .measure label svg {
     display: none;
   }
-  .dock .tools .shortcut {
-    display: none;
-  }
 }
 @media (max-width: 960px) {
   .top {
@@ -869,9 +830,6 @@ dialog article {
     width: calc(100% - 36px);
     margin-inline: auto;
   }
-  .dock .tools .shortcut {
-    display: none;
-  }
   .evidence {
     grid-template-columns: minmax(0, 0.85fr) minmax(390px, 1fr);
   }
@@ -880,17 +838,6 @@ dialog article {
   }
   .measure label {
     font-size: 12px;
-  }
-  .quickstart {
-    gap: 8px;
-    margin-top: 15px;
-  }
-  .quickstart button {
-    padding: 8px 13px;
-    font-size: 13px;
-  }
-  .intro {
-    bottom: 30px;
   }
   .stage {
     top: clamp(90px, calc(50svh - 190px), calc(100% - 428px));
@@ -999,19 +946,8 @@ dialog article {
   .has-report .top {
     height: 66px;
   }
-  .quickstart button {
-    font-size: 12px;
-    padding: 8px 10px;
-    gap: 6px;
-  }
-  .quickstart button:last-child {
-    display: none;
-  }
   .stage {
     top: clamp(95px, calc(50svh - 164px), calc(100% - 395px));
-  }
-  .intro {
-    bottom: max(24px, env(safe-area-inset-bottom));
   }
   .dock .tools button:first-child {
     display: none;
@@ -1105,20 +1041,11 @@ dialog article {
   }
 }
 @media (max-height: 605px) {
-  .hero:not(.has-report) .intro {
-    display: none;
-  }
   .stage {
     top: clamp(72px, calc(50svh - 172px), 110px);
   }
-  .quickstart {
-    margin-top: 12px;
-  }
 }
 @media (max-height: 438px) {
-  .quickstart {
-    display: none;
-  }
   .hero:not(.has-report) {
     overflow-y: auto;
   }
@@ -1135,8 +1062,5 @@ dialog article {
   }
   .app[data-expanded='true'] .replay {
     order: 1;
-  }
-  .app[data-expanded='true'] .dock .shortcut {
-    display: none;
   }
 }

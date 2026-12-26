@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "data"
 LABELS = {
-    "balanced": "默认配时", "people": "行人优先", "island": "减少二次停等",
+    "balanced": "AI 自主配时", "people": "行人优先", "island": "减少二次停等",
     "cars": "车辆优先", "traffic": "缓解长队", "east": "东进口优先",
     "west": "西进口优先", "north": "北进口优先", "south": "南进口优先",
     "ew": "东西双向优先", "ns": "南北双向优先",
@@ -153,7 +153,7 @@ def scenario(directory, key, base, exe):
         for step in traces:
             if not set(DIRECTIONS[key]) & {step["arm"], step["next"]}:
                 raise ValueError("Wrong approach")
-    return dict(**metrics, label=LABELS.get(key, "自定义配时"), goal=language["text"] or "恢复默认配时",
+    return dict(**metrics, label=LABELS.get(key, "自定义配时"), goal=language["text"] or "恢复 AI 自主配时",
                 first=delta, affected=len(traces), decisions=report["decisions"], calls=report["calls"],
                 trials=report["trials"], motor=report["motor_changes"], walks=report["walk_opens"],
                 clip=clip(playback, delta["t"] if delta else 381, exe))
