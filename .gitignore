@@ -4,3 +4,7 @@ dist/
 .env*
 # Keep the licensed template assets local.
 /src/react-bits/
+
+# Keep promotional videos and production files local.
+/宣传片/
+/StoneLeaf-3D-5s.mp4
